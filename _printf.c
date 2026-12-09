@@ -16,6 +16,8 @@ int print_spec(char c, va_list *args)
 		return (_putchar(va_arg(*args, int)));
 	if (c == '%')
 		return (_putchar('%'));
+	if (c == 'd' || c == 'i')
+		return (print_int(va_arg(*args, int)));
 	if (c == 's')
 	{
 		s = va_arg(*args, char *);
