@@ -40,14 +40,14 @@ C does not check that a format string matches its arguments, so a wrongly handle
 My own checks of edge cases:
 
 - **Trailing `%`**: `_printf("100%")` prints `100` and returns `-1`. Output is written before the error is detected, so the caller cannot know how much was printed.
-- **`INT_MIN`**: `-(unsigned int)n` casts before negating, and unsigned arithmetic is well defined, so there is no signed overflow. The reviewer correctly did not flag it.
+- **`INT_MIN`**: `-(unsigned int)n` casts before negating, and unsigned arithmetic is well defined, so there is no signed overflow. The reviewer correctly did not flag it. I ran it: `_printf("%d\n", INT_MIN)` prints `-2147483648` and returns `12`, as expected.
 - **`%s` with NULL**: prints `(null)`, which is glibc behavior, not a guarantee of the C standard.
 
 ## 5. What the reviewer did not discuss
 
 - **Trailing `%` design choice.** The reviewer did not say whether `_printf("100%")` should return `-1` (as now), or the number of characters already printed. Returning `-1` after partial output hides how much was written. I would keep `-1` for compatibility with glibc, but document the partial output.
-- **NULL format.** My focus area includes a NULL format pointer, and the reviewer did not mention it. [FILL AFTER TESTING: result of `_printf(NULL)` and whether the code checks for it.]
-- **Zero value.** [FILL AFTER TESTING: result of `_printf("%d", 0)`. Edge case for number printing that the review did not mention.]
+- **NULL format.** My focus area includes a NULL format pointer, and the reviewer did not mention it. I tested `_printf(NULL)`: it returns `-1` without crashing, so the code already handles this case, but the review never covered it.
+- **Zero value.** The reviewer also did not mention `_printf("%d\n", 0)`, a classic edge case for number printing. I tested it: it prints `0` and returns `2` (the digit plus the newline), which is correct.
 
 I found no claim that was outright wrong. This is likely because the codebase is small and the prompt told the reviewer to state its uncertainty and not to rewrite anything.
 
